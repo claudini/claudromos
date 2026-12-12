@@ -18,7 +18,7 @@
 | Surface | trail = Garmin's trail running type; treadmill; everything else road |
 | Hike | A non-race trail activity slower than 15:00/km overall or with an average cadence under 100 spm |
 | GAP | Grade-adjusted pace: each 25 m of the track is scaled by Minetti's energy cost of running at that gradient, so a hilly run compares with a flat one; stops count only as a slow walk |
-| Area | Where a run happened: the named area holding at least 35% of its track (`config/areas.json`), else "near home, other", "Away" or "Treadmill / no GPS" |
+| Area | Where a run happened (`config/areas.json`): the smallest area box holding at least 80% of the track, else the area holding the largest share if it's at least 35%, else "near home, other", "Away" or "Treadmill / no GPS". Boxes can nest: two parks plus a box around both gives each park its own runs and a combined name for runs across both |
 | Run name | Garmin's default names ("Bucharest Running") are shown as the area the run was in; races and names you chose stay as they are (`rename_default_names`) |
 | HR zones | Garmin's current zone floors (Default sport, from the daily settings snapshot) applied to the heart rate in each run's FIT file. Below zone 1 counts as zone 1. Gaps over 10 s count as 10 s. Using today's zones for every year keeps old and new weeks comparable |
 | Week | Monday to Sunday |

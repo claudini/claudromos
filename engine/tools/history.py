@@ -342,9 +342,16 @@ def main(root, out, areas_path=None):
     for x in runs:
         shares = area_shares(x["_track"])
         if shares:
-            name, share = max(shares.items(), key=lambda kv: kv[1])
-            if share >= AREA_MIN_SHARE:
-                x["area"] = name
+            # nested areas: the smallest box that holds most (80%+) of the run wins, so a run only in
+            # one park gets that park, and a run across both gets the box around them
+            size = {a[0]: (a[2] - a[1]) * (a[4] - a[3]) for a in AREAS}
+            inside = [n for n, sh in shares.items() if sh >= 0.8]
+            if inside:
+                x["area"] = min(inside, key=lambda n: size[n])
+            else:
+                name, share = max(shares.items(), key=lambda kv: kv[1])
+                if share >= AREA_MIN_SHARE:
+                    x["area"] = name
         if not x["area"]:
             st = x["_start"]
             if x["type"] == "treadmill_running" or not st:
