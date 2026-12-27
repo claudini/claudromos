@@ -21,7 +21,7 @@ Installs from before the Claudromos rename keep the engine in `D/.sync/` with to
 | `health/<name>/<YYYY>.json` | Daily health data, `{date: [records]}`: VO2 max, HRV, sleep, resting HR and more |
 | `health/snapshots/` | Latest profile settings and HR zones |
 | `settings_changes.csv` | HR setting changes: `date, setting, from, to, date_basis, note` |
-| `status.json` | Last sync: `ok`, `error_code`, `last_run`, `last_success`, counts, warnings |
+| `status.json` | Last sync: `version`, `update` (a newer version is out), `ok`, `error_code`, `last_run`, `last_success`, counts, warnings |
 | `logs/sync.log` | One line per sync |
 | `.claudromos/` | Engine: `sync.py`, `tools/`, installers, `config.json`, `state.json`, `out/` (CSVs) |
 | `dashboards/claudromos.html` | Offline dashboard (Training and History tabs) with the data embedded; rebuilt after each sync with new data |
@@ -39,7 +39,15 @@ The computer syncs every 3 hours and soon after `.claudromos/trigger` is touched
    - `NETWORK`: usually transient; try again later.
    - Anything else: read the last lines of `logs/sync.log`.
 
-Installer options (macOS: `bash D/.claudromos/install.sh <option>` in Terminal; Windows: `powershell -ExecutionPolicy Bypass -File D\.claudromos\install.ps1 <option>`): `sync`, `rebuild`, `config`, `scope runs|all`, `history 1m|1y|3y|all`, `update-key`, `diagnose`, `uninstall`. Updates come from the athlete's clone of the repo: `git pull`, then the installer with no option.
+Installer options (macOS: `bash D/.claudromos/install.sh <option>` in Terminal; Windows: `powershell -ExecutionPolicy Bypass -File D\.claudromos\install.ps1 <option>`): `sync`, `rebuild`, `config`, `scope runs|all`, `history 1m|1y|3y|all`, `update-key`, `diagnose`, `uninstall`. Also `update`, `check-update` and `channel main|dev|off` (see Updates).
+
+## Updates
+
+The sync checks for a new version once a day. When one is out, `status.json` has `update`: `available`, `installed`, `notes` (what's new) and `failed` (why the last try didn't work).
+
+- **Mention it** in one line in the weekly review, with the main change, and say they can reply "update Claudromos". Never install it unasked, and never from a scheduled task.
+- **When the athlete asks for the update:** create an empty `.claudromos/update-request`, then touch `.claudromos/trigger`. Poll `status.json` as for a sync, until `last_run` changes. If `version` is the new one, say it's done and what's new. If `update.failed` is there, give its reason: they are still on the old version and nothing is lost.
+- **No `version` in `status.json`:** the install is older than this mechanism. The athlete downloads the zip from GitHub and runs the installer once.
 
 ## Tools
 

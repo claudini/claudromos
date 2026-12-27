@@ -41,6 +41,8 @@ svg { display:block; width:100%; height:auto; overflow:visible; }
 svg text { fill:var(--muted); font-size:11px; }
 .grid line { stroke:var(--line); }
 .tip { position:fixed; pointer-events:none; background:var(--fg); color:var(--bg); font-size:12px; padding:5px 8px; border-radius:6px; display:none; z-index:9; max-width:280px; }
+.update { background:var(--card); border:1px solid var(--c1); border-radius:10px; padding:12px 16px; margin:14px 0 0; }
+.update p { margin:4px 0; } .update ul { margin:6px 0; padding-left:20px; } .update code { background:rgba(127,127,127,.12); padding:1px 5px; border-radius:4px; font-size:12.5px; overflow-wrap:anywhere; }
 .flag { margin:4px 0; } .empty { color:var(--muted); font-style:italic; }
 .status-good { color:var(--good); }
 tr.now td { background:rgba(47,111,208,.10); font-weight:600; }
@@ -56,6 +58,7 @@ td.wrap { white-space:normal; min-width:220px; }
 <header>
   <h1 id="title">Claudromos</h1>
   <div class="sub" id="meta"></div>
+  <div class="update" id="update" hidden></div>
   <nav><button data-tab="training" class="on">Training</button><button data-tab="history">History</button><button data-tab="plan">Plan</button></nav>
 </header>
 <main>
@@ -210,7 +213,16 @@ const CHANGES = DATA.settings_changes.filter((c) => /max_hr/.test(c.setting));
 const meta = DATA.meta || {};
 document.title = meta.athlete ? `Claudromos · ${meta.athlete}` : 'Claudromos';
 $('#title').textContent = meta.athlete ? `Claudromos · ${meta.athlete}` : 'Claudromos';
-$('#meta').textContent = (meta.demo ? 'Demo: every number here is made up. ' : '') + `Last sync ${meta.last_sync ? meta.last_sync.slice(0, 16).replace('T', ' ') : '—'} · built ${meta.built ? meta.built.slice(0, 16).replace('T', ' ') : '—'}`;
+$('#meta').textContent = (meta.demo ? 'Demo: every number here is made up. ' : '') + `Last sync ${meta.last_sync ? meta.last_sync.slice(0, 16).replace('T', ' ') : '—'} · built ${meta.built ? meta.built.slice(0, 16).replace('T', ' ') : '—'}${meta.engine && meta.engine !== '0' ? ` · version ${meta.engine}` : ''}`;
+if (meta.update) {
+  const u = meta.update, h = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const cmd = meta.os === 'win' ? 'powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\\Claudromos\\.claudromos\\install.ps1 update' : 'bash ~/Claudromos/.claudromos/install.sh update';
+  $('#update').innerHTML = `<b>Claudromos ${h(u.available)} is available</b>` +
+    (u.failed ? `<p>The last try didn't work, so you're still on ${h(u.installed)}: ${h(u.failed.error)}</p>` : '') +
+    (u.notes && u.notes.length ? `<ul>${u.notes.map((n) => `<li>${h(n)}</li>`).join('')}</ul>` : '') +
+    `<p>To install it, tell Claude “update Claudromos”, or run <code>${h(cmd)}</code></p>`;
+  $('#update').hidden = false;
+}
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => { document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b)); for (const t of ['training', 'history', 'plan']) $('#' + t).hidden = b.dataset.tab !== t; window.dispatchEvent(new Event('resize')); });
 
 // ---------- training tab

@@ -31,7 +31,7 @@ Sign in to Garmin Connect, open the Personal API key page (Garmin Connect Develo
 
 **Option 1: download the zip (no git needed)**
 
-1. Sign in to GitHub (you need access to the repo), then download [claudromos-main.zip](https://github.com/claudini/claudromos/archive/refs/heads/main.zip). On the repo page it's also under **Code → Download ZIP**.
+1. Download [claudromos-main.zip](https://github.com/claudini/claudromos/archive/refs/heads/main.zip). On the repo page it's also under **Code → Download ZIP**.
 2. Unzip it. Safari usually does this for you, leaving `claudromos-main` in Downloads.
 3. Run the installer from that folder:
 
@@ -51,23 +51,21 @@ cd ~
 powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\Downloads\claudromos-main\install.ps1
 ```
 
-The installer copies what it needs into your data folder, so you can delete the download afterwards. To update later, download the zip again (delete the old `claudromos-main` first) and run the installer again.
+The installer copies what it needs into your data folder, so you can delete the download afterwards.
 
 **Option 2: clone with git**
-
-Needs git signed in to GitHub, for example with the GitHub CLI (`gh auth login`). Updating is then `git pull` and the installer again.
 
 macOS:
 
 ```
-gh repo clone claudini/claudromos ~/src/claudromos
+git clone https://github.com/claudini/claudromos.git ~/src/claudromos
 bash ~/src/claudromos/install.sh
 ```
 
 Windows:
 
 ```
-gh repo clone claudini/claudromos $env:USERPROFILE\src\claudromos
+git clone https://github.com/claudini/claudromos.git $env:USERPROFILE\src\claudromos
 powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\src\claudromos\install.ps1
 ```
 
@@ -98,9 +96,21 @@ Run them from the `Claudromos/.claudromos` folder, or from the repo.
 | `bash install.sh scope runs\|all` | `... install.ps1 scope runs\|all` | Change what is synced |
 | `bash install.sh history 1m\|1y\|3y\|all` | `... install.ps1 history ...` | Change how far back (only the older part is fetched) |
 | `bash install.sh diagnose` | `... install.ps1 diagnose` | Test the key (status codes only) |
+| `bash install.sh update` | `... install.ps1 update` | Install the newest version |
+| `bash install.sh check-update` | `... install.ps1 check-update` | Is there a newer version? |
+| `bash install.sh channel main\|dev\|off` | `... install.ps1 channel ...` | Which version to follow; `off` stops the checks |
 | `bash install.sh uninstall` | `... install.ps1 uninstall` | Stop syncing and remove the key; data stays |
 
-To update, download the zip again (or `git pull`) and run the installer again. Your data, key and settings are kept.
+## Updates
+
+Once a day the sync checks GitHub for a newer version. If there is one, the dashboard shows a banner with what's new, and your coach mentions it in the weekly review. Nothing is installed until you say so:
+
+- tell Claude **"update Claudromos"**, or
+- run the `update` option above.
+
+Your data, key and settings are kept. If the new version can't build your dashboard, the old one is put back and the banner says why. The check only downloads public files from GitHub; it sends nothing about you. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+
+**Installed before 28 Dec 2026?** Your copy can't update itself yet: download the zip and run the installer once more. After that, updates work as above.
 
 ## Your settings
 
@@ -147,5 +157,6 @@ Run `bash install.sh` from the repo. It offers to move `~/Garmin` to `~/Claudrom
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the parts fit together, repo and data-folder layout, design choices
 - [docs/DASHBOARD.md](docs/DASHBOARD.md): every section of the dashboard, what it shows and how it's calculated
+- [docs/UPDATES.md](docs/UPDATES.md): how updates work and how to release one
 - [docs/ONBOARDING.md](docs/ONBOARDING.md): what a new runner goes through, and where it's still rough
 - Each data folder also gets a short `README.md` describing its files and commands

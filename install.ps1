@@ -7,6 +7,8 @@
 #   ... install.ps1 sync | rebuild | config | diagnose | uninstall
 #   ... install.ps1 scope runs|all
 #   ... install.ps1 history 1m|1y|3y|all
+#   ... install.ps1 update | check-update      install, or look for, the newest version from GitHub
+#   ... install.ps1 channel main|dev|off       which version to follow; off = no checks
 #
 # The key is encrypted with Windows DPAPI for your user account (ConvertFrom-SecureString) in
 # Claudromos\.claudromos\key.dpapi; only your Windows account on this PC can decrypt it.
@@ -102,6 +104,9 @@ switch ($Mode) {
     "config"     { Ask-Conf; Run-Sync; exit 0 }
     "scope"      { if ($Value -notin @("runs", "all")) { throw "Usage: install.ps1 scope runs|all" }; Write-Conf $Value (Read-Conf).history; Run-Sync; exit 0 }
     "history"    { if ($Value -notin @("1m", "1y", "3y", "all")) { throw "Usage: install.ps1 history 1m|1y|3y|all" }; Write-Conf (Read-Conf).scope $Value; Run-Sync; exit 0 }
+    "update"     { Invoke-Sync @("update"); exit $LASTEXITCODE }
+    "check-update" { Invoke-Sync @("check-update"); exit $LASTEXITCODE }
+    "channel"    { if ($Value) { Invoke-Sync @("channel", $Value) } else { Invoke-Sync @("channel") }; exit $LASTEXITCODE }
     "diagnose"   { Invoke-Sync @("diagnose"); exit 0 }
     "uninstall"  {
         Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
@@ -118,27 +123,9 @@ if (-not $py) { throw "Python 3 isn't installed. Install it with:  winget instal
 Write-Host "Using Python: $py"
 
 foreach ($d in @("$Eng\tools", "$Eng\dashboards", "$Data\config", "$Data\logs", "$Data\dashboards")) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
-Copy-Item "$Src\engine\sync.py" $Eng -Force
-Copy-Item "$Src\engine\tools\*.py" "$Eng\tools" -Force
-Copy-Item "$Src\engine\dashboards\claudromos.template.html" "$Eng\dashboards" -Force
-Copy-Item "$Src\install.ps1" $Eng -Force
-if (Test-Path "$Eng\coach") { Remove-Item "$Eng\coach" -Recurse -Force }
-New-Item -ItemType Directory -Force -Path "$Eng\coach" | Out-Null
-Copy-Item "$Src\coach\claudromos-coach" "$Eng\coach" -Recurse -Force
-function Place-Generated([string]$From, [string]$To) {
-    # copy unless the runner has made the file their own (removed the generated marker)
-    if (-not (Test-Path $To) -or ((Get-Content $To -TotalCount 1) -like "*claudromos:generated*")) {
-        New-Item -ItemType Directory -Force -Path (Split-Path $To) | Out-Null; Copy-Item $From $To -Force }
-}
-# The same coach for other assistants: GitHub Copilot (AGENTS.md, .github\copilot-instructions.md), Gemini CLI.
-Place-Generated "$Src\engine\DATA_README.md" "$Data\README.md"
-Place-Generated "$Src\coach\AGENTS.md" "$Data\AGENTS.md"
-Place-Generated "$Src\coach\AGENTS.md" "$Data\.github\copilot-instructions.md"
-if (-not (Test-Path "$Data\.gemini\settings.json")) {
-    New-Item -ItemType Directory -Force -Path "$Data\.gemini" | Out-Null
-    [IO.File]::WriteAllText("$Data\.gemini\settings.json", "{`n  `"context`": { `"fileName`": [`"AGENTS.md`", `"GEMINI.md`"] }`n}`n")
-}
-Write-Host "Engine installed in $Eng"
+# Engine, coach and the assistant files in the data folder; the same code installs updates (engine\update.py).
+& $py -X utf8 "$Src\engine\update.py" install-files --src $Src --root $Data
+if ($LASTEXITCODE -ne 0) { throw "The engine files could not be installed." }
 
 if (-not (Test-Path $VenvPy)) { Write-Host "Setting up the Python environment (one-off)..."; & $py -m venv (Join-Path $Eng "venv") }
 & $VenvPy -m pip install -q --disable-pip-version-check --upgrade fitdecode

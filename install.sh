@@ -11,6 +11,9 @@
 #   bash install.sh history 1m|1y|3y|all  how far back to go (extending fetches only the older part)
 #   bash install.sh diagnose        test the token request (prints status codes only)
 #   bash install.sh schedule        rewrite the sync schedule (run from the installed copy too)
+#   bash install.sh update          install the newest version from GitHub (keeps data, key and settings)
+#   bash install.sh check-update    is there a newer version?
+#   bash install.sh channel main|dev|off  which version to follow; off = no checks
 #   bash install.sh uninstall       stop syncing, remove the key (keeps your data)
 #
 # Data folder: $CLAUDROMOS_DIR, default ~/Claudromos. An existing ~/Garmin install is moved there.
@@ -164,6 +167,8 @@ case "$MODE" in
   history)
     case "${2:-}" in 1m|1y|3y|all) write_conf "$(conf_get scope all)" "$2"; run_sync; exit 0 ;;
       *) echo "Usage: install.sh history 1m|1y|3y|all"; exit 1 ;; esac ;;
+  update|check-update) CLAUDROMOS_DIR="$DATA" sync_py "$MODE"; exit 0 ;;
+  channel)    if [ -n "${2:-}" ]; then CLAUDROMOS_DIR="$DATA" sync_py channel "$2"; else CLAUDROMOS_DIR="$DATA" sync_py channel; fi; exit 0 ;;
   diagnose)   CLAUDROMOS_DIR="$DATA" sync_py diagnose; exit 0 ;;
   schedule)   write_schedule; echo "Schedule updated: every 3 hours, at login and on the trigger file."; exit 0 ;;
   uninstall)
@@ -188,22 +193,10 @@ echo "Using Python: $PY"
 
 migrate_from_garmin
 mkdir -p "$ENG/tools" "$ENG/dashboards" "$DATA/config" "$DATA/logs" "$DATA/dashboards" "$HOME/Library/LaunchAgents"
-cp "$SRC/engine/sync.py" "$ENG/"
-cp "$SRC"/engine/tools/*.py "$ENG/tools/"
-cp "$SRC/engine/dashboards/claudromos.template.html" "$ENG/dashboards/"
-cp "$SRC/install.sh" "$ENG/install.sh"
-rm -rf "$ENG/coach"; mkdir -p "$ENG/coach"; cp -R "$SRC/coach/claudromos-coach" "$ENG/coach/"
-place_generated() {  # copy unless the runner has made the file their own (removed the generated marker)
-  if [ ! -f "$2" ] || head -1 "$2" | grep -q "claudromos:generated"; then mkdir -p "$(dirname "$2")"; cp "$1" "$2"; fi
-}
-# The same coach for other assistants: GitHub Copilot (AGENTS.md, .github/copilot-instructions.md), Gemini CLI.
 head -1 "$DATA/README.md" 2>/dev/null | grep -q "^# Garmin data (synced automatically)" && rm -f "$DATA/README.md"   # pre-Claudromos README
-place_generated "$SRC/engine/DATA_README.md" "$DATA/README.md"
-place_generated "$SRC/coach/AGENTS.md" "$DATA/AGENTS.md"
-place_generated "$SRC/coach/AGENTS.md" "$DATA/.github/copilot-instructions.md"
-[ -f "$DATA/.gemini/settings.json" ] || { mkdir -p "$DATA/.gemini"; printf '{\n  "context": { "fileName": ["AGENTS.md", "GEMINI.md"] }\n}\n' > "$DATA/.gemini/settings.json"; }
+# Engine, coach and the assistant files in the data folder; the same code installs updates (engine/update.py).
+"$PY" -X utf8 "$SRC/engine/update.py" install-files --src "$SRC" --root "$DATA"
 echo "$PY" > "$ENG/python_path"
-echo "Engine installed in $ENG"
 
 if [ ! -x "$ENG/venv/bin/python" ]; then
   echo "Setting up the tools environment (one-off)..."

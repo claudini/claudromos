@@ -12,9 +12,10 @@ Everything specific to one runner lives in **`athlete.md`** at the root of their
 ## First, every time
 
 1. Find the data folder: the folder connected in the Claude desktop app that holds `athlete.md` (default `~/Claudromos`; installs from before the rename use `~/Garmin`). List the connected folders with the device tools if unsure.
-2. Read `athlete.md` in full. It overrides the defaults below: units, language, tone, HR settings, plan rules.
-3. If there is no `athlete.md`, follow `references/onboarding.md` to create one before any analysis.
-4. If the athlete's plan lives elsewhere (a Claude Project doc, a PDF), `athlete.md` says where. Read it before any plan question; if `config/plan.json` and the plan doc disagree, trust the doc and say so. Whenever the plan changes, update both copies in the data folder: `config/plan.md` (the plan as Markdown, shown on the dashboard's Plan tab) and `config/plan.json` (start, phases with targets, `lighter_weeks`, `races`).
+2. If the data folder has `.claudromos/coach/claudromos-coach/`, use that copy of this skill: read its `SKILL.md` once and its `references/`, not the ones bundled here. Updates refresh that copy, so it matches the installed engine.
+3. Read `athlete.md` in full. It overrides the defaults below: units, language, tone, HR settings, plan rules.
+4. If there is no `athlete.md`, follow `references/onboarding.md` to create one before any analysis.
+5. If the athlete's plan lives elsewhere (a Claude Project doc, a PDF), `athlete.md` says where. Read it before any plan question; if `config/plan.json` and the plan doc disagree, trust the doc and say so. Whenever the plan changes, update both copies in the data folder: `config/plan.md` (the plan as Markdown, shown on the dashboard's Plan tab) and `config/plan.json` (start, phases with targets, `lighter_weeks`, `races`).
 
 ## Defaults (when athlete.md says nothing)
 
@@ -33,6 +34,7 @@ Everything specific to one runner lives in **`athlete.md`** at the root of their
 | A single run or race, comparing races, HR checks, targets, race strategy, fuelling | `references/analysis.md` |
 | Weekly review against the plan | `references/weekly-review.md`, then `analysis.md` for any race or long run in the week |
 | Refreshing the HTML dashboards | `references/data.md`, section "Dashboards" |
+| A new version, or "update Claudromos" | `references/data.md`, section "Updates" |
 | New athlete, or updating athlete.md | `references/onboarding.md` |
 
 ## Keeping athlete.md current

@@ -29,11 +29,14 @@ build.py → history.py + review.py → CSVs in .claudromos/out/
 claudromos/
 ├── README.md                  install (zip first, git second), commands, settings
 ├── TODO.md
-├── docs/                      ARCHITECTURE.md (this file), DASHBOARD.md, ONBOARDING.md
+├── CHANGELOG.md               what's new per version; shown to runners when an update is out
+├── docs/                      ARCHITECTURE.md (this file), DASHBOARD.md, ONBOARDING.md, UPDATES.md
 ├── install.sh                 macOS: migrate from ~/Garmin, venv, Keychain key, launchd schedule
 ├── install.ps1                Windows: venv, DPAPI-encrypted key, Task Scheduler (every 15 min + at logon)
 ├── engine/
+│   ├── VERSION                the version installed copies compare themselves with
 │   ├── sync.py                standard library only; curl on macOS, urllib on Windows
+│   ├── update.py              update check, install, roll back; also copies files for both installers
 │   ├── tools/
 │   │   ├── build.py           runs the two tools below, then fills in the dashboard template
 │   │   ├── history.py         all runs: GAP, areas, courses/races, HR zones, cadence, weight, VO2 max

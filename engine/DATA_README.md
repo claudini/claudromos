@@ -32,6 +32,10 @@ Double-click `dashboards/claudromos.html`. It's rebuilt after every sync that br
 macOS: `bash ~/Claudromos/.claudromos/install.sh <option>`
 Windows: `powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\Claudromos\.claudromos\install.ps1 <option>`
 
-Options: `sync`, `rebuild`, `update-key`, `config`, `scope runs|all`, `history 1m|1y|3y|all`, `schedule` (macOS), `diagnose`, `uninstall`.
+Options: `sync`, `rebuild`, `update-key`, `config`, `scope runs|all`, `history 1m|1y|3y|all`, `schedule` (macOS), `update`, `check-update`, `channel main|dev|off`, `diagnose`, `uninstall`.
 
 To sync now, ask your coach or use the `sync` option.
+
+## Updates
+
+The dashboard shows a banner when a new version is out. Tell your coach "update Claudromos" or use the `update` option; nothing installs by itself. Your data, key and settings are kept.

@@ -4,7 +4,6 @@ A new runner goes through four stages: about 15 minutes of setup, a wait for the
 
 ## 1. Before installing
 
-- **GitHub:** create an account and accept the invite to the private repo.
 - **Garmin:** sign in to the Garmin Connect Developer Program (personal access) and create a Personal API key.
 - **Python:** on a Mac, run `xcode-select --install` once if it isn't there. On Windows, `winget install Python.Python.3.12`.
 
@@ -46,9 +45,8 @@ People on Copilot or Gemini skip this stage: they open the folder in VS Code or 
 | --- | --- |
 | Onboarding doesn't name the areas | "Area 1 near …" until edited by hand |
 | Onboarding doesn't create `plan.json` or race dates | No targets, countdowns or plan-start marker |
-| Terminal required, private GitHub repo | A hurdle for non-technical runners |
+| Terminal required for the install | A hurdle for non-technical runners |
 | First sync shows no progress | Looks stuck for 20+ minutes |
-| Skill uploaded as a zip, by hand, after every update | Easy to fall behind the engine |
 | Windows never run end to end | First Windows user is the tester |
 | Claude desktop app needed for folder access | Phone-only users can't use the coach |
 

@@ -6,4 +6,6 @@
 - [ ] Dashboard: "Getting started" checklist until areas are named and a plan exists
 - [ ] First sync: show progress
 - [ ] Windows: first end-to-end install (Surface Laptop, ARM)
-- [ ] Skill updates without re-uploading the zip by hand
+- [x] Skill updates without re-uploading the zip by hand (the skill reads its instructions from the data folder, which updates refresh)
+- [x] Update notices and one-step updates
+- [ ] Windows: first real `install.ps1 update`

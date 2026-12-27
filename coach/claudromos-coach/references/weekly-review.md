@@ -10,6 +10,7 @@ Weeks run Monday to Sunday unless `athlete.md` says otherwise. Review the last c
    3. Flags from the script.
    4. Weight trend, if there is a new weigh-in.
    5. Next week's focus from the plan, with one concrete adjustment if the data calls for it.
+   6. If `status.json` has `update`, one line: the new version, its main change, and that they can say "update Claudromos" (`data.md`, Updates).
 4. For a race, long run or mountain run in the week, add a short section using `analysis.md`: gradient bands, climb rate in m/h, steep-descent pace and cadence. Compare it with the reference races in `athlete.md`.
 
 ## Heart rate

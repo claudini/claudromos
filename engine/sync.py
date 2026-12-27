@@ -28,7 +28,7 @@ Layout written under the data folder:
   status.json                               result of the last run (ok / error_code / warnings)
   logs/sync.log                             one line per run
 
-Usage: python3 sync.py [diagnose | rebuild]
+Usage: python3 sync.py [diagnose | rebuild | update | check-update | channel main|dev|off]
 """
 import csv
 import datetime as dt
@@ -42,6 +42,9 @@ import tempfile
 import time
 import urllib.parse
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import update  # noqa: E402  (update.py, beside this file)
 
 BASE = "https://personal.connectapi.garmin.com"
 TOKEN_URL = BASE + "/personalapitoken-service/personal-api/personal-api-key/token"
@@ -725,12 +728,25 @@ def data_fingerprint():
                 parts.append(f"{rel}:{hashlib.md5(f.read()).hexdigest()}")
         except FileNotFoundError:
             pass
+    parts.append(f"engine:{update.installed_version(ROOT)}")      # a new engine redraws the dashboard
+    parts.append(f"offer:{json.dumps(update.notice(ROOT), sort_keys=True)}")
     return "|".join(parts)
 
 
 # ---------------------------------------------------------------- main
 
-def main():
+def update_http(url):
+    return http("GET", url, timeout=60, retries=1)
+
+
+def run_update():
+    """Install the newest version, tested by building the dashboard with it."""
+    cfg = load_config()
+    return update.apply(ROOT, update_http, lambda: rebuild(cfg, "testing the update"), log)
+
+
+def take_lock():
+    """The open lock file, or None if another sync holds it."""
     os.makedirs(ENGINE, exist_ok=True)
     lock = open(os.path.join(ENGINE, "lock"), "w")
     try:
@@ -741,14 +757,32 @@ def main():
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
+        lock.close()
+        return None
+    return lock
+
+
+def main():
+    lock = take_lock()
+    if lock is None:
         print("Another sync is running; exiting.")
         return 0
+    if update.take_request(ROOT) and run_update():
+        lock.close()                                # the new version does the sync
+        return subprocess.run([sys.executable, "-X", "utf8", os.path.join(ENGINE, "sync.py"), "--root", ROOT]).returncode
 
     state_path = os.path.join(ENGINE, "state.json")
     state = load_json(state_path, {})
     migrate_state(state)
     status = {"last_run": now_iso(), "ok": False}
     warnings = []
+    try:
+        update.check(ROOT, update_http)
+    except Exception as e:                          # never a reason to skip the sync
+        log(f"Update check failed: {e}")
+    status["version"] = update.installed_version(ROOT)
+    if update.notice(ROOT):
+        status["update"] = update.notice(ROOT)
     try:
         cfg = load_config()
         status.update(scope=cfg["scope"], history=cfg["history"])
@@ -826,5 +860,28 @@ if __name__ == "__main__":
         sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "rebuild":
         print(rebuild(load_config(), "requested"))
+        sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] in ("update", "check-update", "channel"):
+        try:
+            if sys.argv[1] == "channel":
+                if len(sys.argv) > 2:
+                    update.set_channel(ROOT, sys.argv[2])
+                print(f"Update channel: {update.channel(ROOT)}")
+            elif sys.argv[1] == "check-update":
+                if update.channel(ROOT) == "off":
+                    sys.exit("Update checks are off. Turn them on with: channel main")
+                new = update.check(ROOT, update_http, force=True)
+                print(f"Installed: {update.installed_version(ROOT)}. " + (f"Available: {new}" if new else "No newer version."))
+                for n in (update.notice(ROOT) or {}).get("notes", []):
+                    print(f"  - {n}")
+            else:
+                held = take_lock()
+                if held is None:
+                    sys.exit("A sync is running. Try again in a few minutes.")
+                run_update()
+                if (update.load_info(ROOT).get("failed")):
+                    sys.exit(1)
+        except (update.UpdateError, SyncError) as e:
+            sys.exit(str(e))
         sys.exit(0)
     sys.exit(main())

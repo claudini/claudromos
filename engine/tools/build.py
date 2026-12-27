@@ -21,9 +21,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)          # -I leaves the script's folder off sys.path
+sys.path.insert(1, os.path.dirname(HERE))
 
 import history  # noqa: E402
 import review   # noqa: E402
+import update   # noqa: E402
 
 DATASETS = ["runs_all", "courses", "course_runs", "weight_all", "vo2max", "settings_changes",
             "weeks", "runs", "flags"]
@@ -76,6 +78,8 @@ def build_dashboard(root, out):
                     "has_plan": os.path.exists(os.path.join(root, "config", "plan.json")),
                     "plan": history.jload(os.path.join(root, "config", "plan.json")),
                     "zones": history.zone_floors(root),
+                    "engine": update.installed_version(root), "update": update.notice(root),
+                    "os": "win" if sys.platform.startswith("win") else "mac",
                     "plan_md": read_text(os.path.join(root, "config", "plan.md")),
                     "areas": [a["name"] for a in (history.jload(os.path.join(root, "config", "areas.json"), {}) or {}).get("areas", [])]}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

@@ -37,6 +37,10 @@ Write your own scripts and scratch files outside `activities/`, for example in a
 
 The computer syncs every 3 hours. For a sync now, touch `.claudromos/trigger` (macOS starts at once, Windows within 15 minutes) and watch `last_run` in `status.json`, or run the installer's `sync` option. If `status.json` says `KEY_REJECTED`, the runner must create a new Garmin API key and run the installer's `update-key` option. Never ask for or handle the key yourself.
 
+## Updates
+
+If `status.json` has `update`, a newer Claudromos is out: mention it once. Install it only when the runner asks, following "Updates" in `.claudromos/coach/claudromos-coach/references/data.md`.
+
 ## House rules
 
 - Verdict first, then the evidence. Metric units unless `athlete.md` says otherwise. Concise; tables for weeks and splits.
