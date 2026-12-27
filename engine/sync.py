@@ -715,11 +715,11 @@ def rebuild(cfg, reason):
 
 
 def data_fingerprint():
-    """What the dashboards depend on besides new activities: weight, HR settings log, config."""
+    """What the dashboards depend on besides new activities: weight, HR settings log, config, plan, body notes."""
     import hashlib    # content, not modification time: the sync rewrites weight.csv on every run
     parts = []
     for rel in ("weight/weight.csv", "settings_changes.csv", "config/areas.json", "config/plan.json",
-                "config/overrides.json", "config/race_words.json", "athlete.md"):
+                "config/plan.md", "config/overrides.json", "config/race_words.json", "athlete.md", "journal.csv"):
         try:
             with open(os.path.join(ROOT, rel), "rb") as f:
                 parts.append(f"{rel}:{hashlib.md5(f.read()).hexdigest()}")
